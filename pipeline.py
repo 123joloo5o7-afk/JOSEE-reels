@@ -3,7 +3,7 @@
 josee reels – Beat rein, Reel raus.
 
 Läuft stündlich als GitHub Action:
-  1. schaut in den Google-Drive-Ordner "0 – beats" (per Service-Account, nur lesen)
+  1. schaut in den Google-Drive-Ordner "0 – beats" (per Link freigegeben, nur lesen)
   2. lädt jeden neuen Beat herunter
   3. erkennt BPM und Drop automatisch
   4. rendert ein 30-Sekunden-Reel (Designs rotieren 1..10, gut für den Formattest)
@@ -101,31 +101,38 @@ def render(beat_path, out_path, design, title):
     return bpm, drop_bar
 
 
-# ---------- Google Drive ----------
-def drive_service():
-    from google.oauth2 import service_account
-    from googleapiclient.discovery import build
-    info = json.loads(os.environ["GDRIVE_SA_JSON"])
-    creds = service_account.Credentials.from_service_account_info(
-        info, scopes=["https://www.googleapis.com/auth/drive.readonly"])
-    return build("drive", "v3", credentials=creds, cache_discovery=False)
+# ---------- Google Drive (Ordner per Link freigegeben, kein Schlüssel nötig) ----------
+def folder_id():
+    v = os.environ["DRIVE_FOLDER"].strip()
+    m = re.search(r"folders/([A-Za-z0-9_-]+)", v) or re.search(r"id=([A-Za-z0-9_-]+)", v)
+    return m.group(1) if m else v
 
 
-def list_beats(svc, folder_id):
-    q = f"'{folder_id}' in parents and trashed = false"
-    res = svc.files().list(q=q, fields="files(id,name,mimeType,createdTime)", orderBy="createdTime",
-                           pageSize=100).execute()
-    return [f for f in res.get("files", []) if f["name"].lower().endswith(AUDIO_EXT)]
+def list_beats(_svc, fid):
+    """Liest die Dateiliste der freigegebenen Ordneransicht."""
+    import requests, html
+    r = requests.get(f"https://drive.google.com/embeddedfolderview?id={fid}", timeout=60,
+                     headers={"User-Agent": "Mozilla/5.0"})
+    r.raise_for_status()
+    files = []
+    for m in re.finditer(r'id="entry-([A-Za-z0-9_-]+)".*?class="flip-entry-title">(.*?)</div>', r.text, re.S):
+        name = html.unescape(re.sub(r"<[^>]+>", "", m.group(2))).strip()
+        files.append({"id": m.group(1), "name": name})
+    if not files and "flip-entry" not in r.text:
+        print("Hinweis: Ordner leer oder nicht per Link freigegeben ('Jeder mit dem Link: Betrachter').")
+    return [f for f in files if f["name"].lower().endswith(AUDIO_EXT)]
 
 
-def download(svc, file_id, path):
-    from googleapiclient.http import MediaIoBaseDownload
-    req = svc.files().get_media(fileId=file_id)
-    with io.FileIO(path, "wb") as fh:
-        dl = MediaIoBaseDownload(fh, req, chunksize=8 * 1024 * 1024)
-        done = False
-        while not done:
-            _, done = dl.next_chunk()
+def download(_svc, file_id, path):
+    import requests
+    url = f"https://drive.usercontent.google.com/download?id={file_id}&export=download&confirm=t"
+    with requests.get(url, stream=True, timeout=300, headers={"User-Agent": "Mozilla/5.0"}) as r:
+        r.raise_for_status()
+        if "text/html" in r.headers.get("content-type", ""):
+            raise RuntimeError("Drive hat eine Webseite statt der Audiodatei geliefert (Freigabe prüfen)")
+        with open(path, "wb") as fh:
+            for chunk in r.iter_content(1 << 20):
+                fh.write(chunk)
 
 
 # ---------- GitHub Release ----------
@@ -177,8 +184,8 @@ def main():
         return
 
     st = load_state()
-    svc = drive_service()
-    beats = [b for b in list_beats(svc, os.environ["DRIVE_FOLDER_ID"]) if b["id"] not in st]
+    svc = None
+    beats = [b for b in list_beats(svc, folder_id()) if b["id"] not in st]
     print(f"{len(beats)} neue Beats")
     for b in beats[:MAX_PER_RUN]:
         design = DESIGNS[len(st) % len(DESIGNS)]
