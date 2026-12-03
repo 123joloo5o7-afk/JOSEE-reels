@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""
+josee reels – Beat rein, Reel raus.
+
+Läuft stündlich als GitHub Action:
+  1. schaut in den Google-Drive-Ordner "0 – beats" (per Service-Account, nur lesen)
+  2. lädt jeden neuen Beat herunter
+  3. erkennt BPM und Drop automatisch
+  4. rendert ein 30-Sekunden-Reel (Designs rotieren 1..10, gut für den Formattest)
+  5. veröffentlicht das Reel als GitHub-Release (Video + fertige Caption)
+     -> Zapier merkt das neue Release und schickt das Video als Reel an Buffer -> Instagram
+  6. merkt sich verarbeitete Beats in processed.json
+
+Lokal testen:  python3 pipeline.py --local pfad/zum/beat.wav
+"""
+import argparse, io, json, os, re, subprocess, sys, tempfile, time
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "render"))
+from make_reel import load_audio, find_drop  # noqa: E402
+
+AUDIO_EXT = (".wav", ".mp3", ".aiff", ".aif", ".flac", ".m4a", ".ogg")
+STATE = os.path.join(HERE, "processed.json")
+MAX_PER_RUN = 3
+DESIGNS = list(range(1, 11))
+HASHTAGS = "#typebeat #trapbeat #beatmaker #producer #beats #rapbeat #hiphopbeats #beatsforsale #prodbyjosee"
+
+
+# ---------- Analyse ----------
+def detect_bpm(path):
+    """Tempo: kurzfristige Autokorrelation der Anschläge + Songlänge muss in ganze 4-Takt-Phrasen aufgehen."""
+    x, sr = load_audio(path)
+    dur = len(x) / sr
+    hop = 256
+    n = len(x) // hop
+    e = np.add.reduceat(x[:n * hop] ** 2, np.arange(0, n * hop, hop))
+    on = np.maximum(0, np.diff(np.log(e + 1e-6)))
+    on = np.convolve(on, np.ones(3) / 3, "same"); on -= on.mean()
+    ac = np.correlate(on, on, "full")[len(on) - 1:]; ac /= ac[0] + 1e-9
+    fps = sr / hop
+
+    def a(l):
+        i = int(l); fr = l - i
+        return ac[i] * (1 - fr) + ac[i + 1] * fr if i + 1 < len(ac) else 0
+
+    S = {b: sum(a(k * 60 * fps / b) for k in (1, 2, 4)) for b in range(60, 201)}
+    raw = np.maximum(0, np.diff(np.log(e + 1e-6)))
+
+    def grid(b):  # liegen die Anschläge auf einem Achtel-Raster ab Dateianfang?
+        st = 60 / b * fps / 2
+        idx = np.arange(st, len(raw) - st - 2, st)
+        on_ = np.mean([raw[int(round(i)) - 1:int(round(i)) + 2].max() for i in idx])
+        off = np.mean([raw[int(round(i + st / 2)) - 1:int(round(i + st / 2)) + 2].max() for i in idx])
+        return on_ / (off + 1e-9)
+
+    cands = []
+    for b in range(70, 181):
+        bars = dur / (240 / b)
+        if abs(bars - round(bars)) < 0.06 and int(round(bars)) % 4 == 0:
+            cands.append((b, max(S[c] for c in range(b - 3, b + 4)), grid(b)))
+    best, best_b = -9, None
+    if cands:
+        smax = max(c[1] for c in cands) + 1e-9
+        for b, sw, g in cands:
+            sc = g + 0.5 * sw / smax
+            if sc > best:
+                best, best_b = sc, b
+    if best_b is None:                       # Fallback: bester Wert ohne Taktprüfung
+        best_b = max(range(70, 181), key=lambda b: S[b])
+    return best_b
+
+
+def clean_title(name):
+    t = os.path.splitext(name)[0]
+    t = re.sub(r"(?i)[_\-\s]*(josee|prod\.?\s*by\s*josee)", "", t)
+    t = re.sub(r"(?i)\d{2,3}\s*bpm", "", t)
+    t = re.sub(r"[_\-]+", " ", t).strip()
+    return t or "untitled"
+
+
+def caption(title, bpm):
+    return (f"{title} – {bpm} BPM\n"
+            f"prod. by josee (@prodbyjosee)\n\n"
+            f"Leases & Exclusives: Link in Bio\n"
+            f"Drop a 🔥 if you'd rap on this.\n\n{HASHTAGS}")
+
+
+def render(beat_path, out_path, design, title):
+    bpm = detect_bpm(beat_path)
+    x, sr = load_audio(beat_path)
+    bar = 240 / bpm
+    total_bars = int(len(x) / sr / bar)
+    bars = max(8, int(round(29 / bar)))
+    drop_bar, _ = find_drop(x, sr, bpm)
+    drop_bar = max(0, min(drop_bar, total_bars - bars))
+    cmd = [sys.executable, os.path.join(HERE, "render", "calm_designs.py"), beat_path,
+           "--bpm", str(bpm), "--drop-bar", str(drop_bar), "--bars", str(bars),
+           "--title", title, "--design", str(design), "--out", out_path]
+    subprocess.run(cmd, check=True)
+    return bpm, drop_bar
+
+
+# ---------- Google Drive ----------
+def drive_service():
+    from google.oauth2 import service_account
+    from googleapiclient.discovery import build
+    info = json.loads(os.environ["GDRIVE_SA_JSON"])
+    creds = service_account.Credentials.from_service_account_info(
+        info, scopes=["https://www.googleapis.com/auth/drive.readonly"])
+    return build("drive", "v3", credentials=creds, cache_discovery=False)
+
+
+def list_beats(svc, folder_id):
+    q = f"'{folder_id}' in parents and trashed = false"
+    res = svc.files().list(q=q, fields="files(id,name,mimeType,createdTime)", orderBy="createdTime",
+                           pageSize=100).execute()
+    return [f for f in res.get("files", []) if f["name"].lower().endswith(AUDIO_EXT)]
+
+
+def download(svc, file_id, path):
+    from googleapiclient.http import MediaIoBaseDownload
+    req = svc.files().get_media(fileId=file_id)
+    with io.FileIO(path, "wb") as fh:
+        dl = MediaIoBaseDownload(fh, req, chunksize=8 * 1024 * 1024)
+        done = False
+        while not done:
+            _, done = dl.next_chunk()
+
+
+# ---------- GitHub Release ----------
+def publish_release(mp4, title, design, cap, file_id):
+    import requests
+    repo = os.environ["GITHUB_REPOSITORY"]
+    tok = os.environ["GITHUB_TOKEN"]
+    h = {"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json"}
+    tag = f"reel-{time.strftime('%Y%m%d-%H%M%S')}-{file_id[:6]}"
+    r = requests.post(f"https://api.github.com/repos/{repo}/releases", headers=h, json={
+        "tag_name": tag, "name": f"{title} · design {design:02d}", "body": cap,
+        "draft": True, "prerelease": False})
+    r.raise_for_status()
+    rel = r.json()
+    up = rel["upload_url"].split("{")[0]
+    fname = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_") + f"_d{design:02d}.mp4"
+    with open(mp4, "rb") as fh:
+        u = requests.post(f"{up}?name={fname}", headers={**h, "Content-Type": "video/mp4"}, data=fh)
+    u.raise_for_status()
+    asset_url = u.json()["browser_download_url"]
+    # erst nach dem Upload veröffentlichen, damit Zapier das Video sicher findet
+    p = requests.patch(rel["url"], headers=h, json={"draft": False, "body": cap + f"\n\nvideo: {asset_url}"})
+    p.raise_for_status()
+    return asset_url
+
+
+# ---------- Ablauf ----------
+def load_state():
+    if os.path.exists(STATE):
+        return json.load(open(STATE))
+    return {}
+
+
+def save_state(st):
+    json.dump(st, open(STATE, "w"), indent=2, ensure_ascii=False)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--local", help="lokale Beat-Datei rendern (ohne Drive/GitHub)")
+    ap.add_argument("--design", type=int)
+    a = ap.parse_args()
+    if a.local:
+        title = clean_title(os.path.basename(a.local))
+        design = a.design or 1
+        out = os.path.splitext(a.local)[0] + f"_reel_d{design:02d}.mp4"
+        bpm, drop = render(a.local, out, design, title)
+        print(f"✓ {out}  ({bpm} BPM, Drop Takt {drop})\n\n{caption(title, bpm)}")
+        return
+
+    st = load_state()
+    svc = drive_service()
+    beats = [b for b in list_beats(svc, os.environ["DRIVE_FOLDER_ID"]) if b["id"] not in st]
+    print(f"{len(beats)} neue Beats")
+    for b in beats[:MAX_PER_RUN]:
+        design = DESIGNS[len(st) % len(DESIGNS)]
+        title = clean_title(b["name"])
+        with tempfile.TemporaryDirectory() as td:
+            src = os.path.join(td, b["name"])
+            download(svc, b["id"], src)
+            out = os.path.join(td, "reel.mp4")
+            try:
+                bpm, drop = render(src, out, design, title)
+                cap = caption(title, bpm)
+                url = publish_release(out, title, design, cap, b["id"])
+                st[b["id"]] = {"name": b["name"], "title": title, "bpm": bpm, "drop_bar": drop,
+                               "design": design, "video": url, "at": time.strftime("%Y-%m-%d %H:%M")}
+                print(f"✓ {title}: {bpm} BPM, Design {design} -> {url}")
+            except Exception as e:  # ein kaputter Beat soll die anderen nicht blockieren
+                st[b["id"]] = {"name": b["name"], "error": str(e)[:300], "at": time.strftime("%Y-%m-%d %H:%M")}
+                print(f"✗ {b['name']}: {e}")
+        save_state(st)
+
+
+if __name__ == "__main__":
+    main()

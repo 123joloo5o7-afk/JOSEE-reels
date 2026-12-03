@@ -1,0 +1,7 @@
+numpy
+scipy
+opencv-python-headless
+pillow
+requests
+google-api-python-client
+google-auth
