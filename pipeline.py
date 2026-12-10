@@ -152,9 +152,12 @@ def publish_release(mp4, title, design, cap, file_id):
     with open(mp4, "rb") as fh:
         u = requests.post(f"{up}?name={fname}", headers={**h, "Content-Type": "video/mp4"}, data=fh)
     u.raise_for_status()
-    asset_url = u.json()["browser_download_url"]
     # erst nach dem Upload veröffentlichen, damit Zapier das Video sicher findet
-    p = requests.patch(rel["url"], headers=h, json={"draft": False, "body": cap + f"\n\nvideo: {asset_url}"})
+    p = requests.patch(rel["url"], headers=h, json={"draft": False})
+    p.raise_for_status()
+    # nach dem Veröffentlichen hat das Video seinen endgültigen Link (mit Tag statt "untagged")
+    asset_url = f"https://github.com/{repo}/releases/download/{tag}/{fname}"
+    p = requests.patch(rel["url"], headers=h, json={"body": cap + f"\n\nvideo: {asset_url}"})
     p.raise_for_status()
     return asset_url
 
