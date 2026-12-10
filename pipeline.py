@@ -73,7 +73,7 @@ def detect_bpm(path):
 
 def clean_title(name):
     t = os.path.splitext(name)[0]
-    t = re.sub(r"(?i)[_\-\s]*(josee|prod\.?\s*by\s*josee)", "", t)
+    t = re.sub(r"(?i)[_\-\s@]*(prod\.?\s*by\s*)?@?josee", "", t)
     t = re.sub(r"(?i)\d{2,3}\s*bpm", "", t)
     t = re.sub(r"[_\-]+", " ", t).strip()
     return t or "untitled"
