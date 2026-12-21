@@ -81,9 +81,8 @@ def clean_title(name):
 
 def caption(title, bpm):
     return (f"{title} – {bpm} BPM\n"
-            f"prod. by josee (@prodbyjosee)\n\n"
-            f"Leases & Exclusives: Link in Bio\n"
-            f"Drop a 🔥 if you'd rap on this.\n\n{HASHTAGS}")
+            f"comment \"josee\" for the free loops 🔗\n\n"
+            f"prod. by josee (@prodbyjosee)\n\n{HASHTAGS}")
 
 
 def render(beat_path, out_path, design, title):
