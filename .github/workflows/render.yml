@@ -6,7 +6,7 @@ on:
   workflow_dispatch: {}      # manuell starten: Actions -> Beats zu Reels -> Run workflow
   push:
     branches: [main]
-    paths-ignore: ["processed.json"]   # jede Code-Änderung startet einen Lauf, die Merkliste nicht
+    paths-ignore: ["processed.json", "loops_posted.json", "loops.py", ".github/workflows/loops.yml"]   # jede Code-Änderung startet einen Lauf, die Merkliste nicht
 
 permissions:
   contents: write
