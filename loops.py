@@ -5,7 +5,6 @@ als abspielbare Audiodatei in den Telegram-Kanal @loopsbyjosee.
 
 - Ordner ist per Link freigegeben → Dateiliste über die öffentliche Ordneransicht
 - WAV/AIFF/FLAC → MP3 320 kbps (in Telegram abspielbar, unter dem 50-MB-Limit)
-- Darunter ein Button zum Download der Originaldatei in Drive
 - ZIP-Dateien gehen als Dokument raus
 - loops_posted.json merkt sich, was schon gepostet wurde
 """
@@ -77,10 +76,7 @@ def post(token, f, tmp):
     title = pretty(f["name"])
     src = os.path.join(tmp, "src" + os.path.splitext(f["name"])[1].lower())
     download(f["id"], src)
-    button = json.dumps({"inline_keyboard": [[{
-        "text": "⬇️ download original",
-        "url": f"https://drive.google.com/file/d/{f['id']}/view"}]]})
-    base = {"chat_id": CHANNEL, "caption": caption(title), "parse_mode": "HTML", "reply_markup": button}
+    base = {"chat_id": CHANNEL, "caption": caption(title), "parse_mode": "HTML"}
     if f["name"].lower().endswith(DOC_EXT):
         with open(src, "rb") as fh:
             return tg("sendDocument", token, base, {"document": (f["name"], fh)})
@@ -98,6 +94,16 @@ def post(token, f, tmp):
 def main():
     token = os.environ["TELEGRAM_BOT_TOKEN"].strip()
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
+    # alte Posts: Download-Button nachträglich entfernen
+    for fid, st in state.items():
+        if st.get("message_id") and not st.get("no_button"):
+            try:
+                tg("editMessageReplyMarkup", token, {"chat_id": CHANNEL, "message_id": st["message_id"],
+                                                    "reply_markup": json.dumps({"inline_keyboard": []})})
+            except Exception as e:
+                print("Button entfernen:", e)
+            st["no_button"] = True
+    json.dump(state, open(STATE, "w"), indent=1, ensure_ascii=False)
     new = [f for f in list_files() if f["id"] not in state]
     print(f"{len(new)} neue Loop(s)")
     errors = 0
@@ -105,7 +111,7 @@ def main():
         with tempfile.TemporaryDirectory() as tmp:
             try:
                 msg = post(token, f, tmp)
-                state[f["id"]] = {"name": f["name"], "message_id": msg.get("message_id")}
+                state[f["id"]] = {"name": f["name"], "message_id": msg.get("message_id"), "no_button": True}
                 print("✓ gepostet:", f["name"])
             except Exception as e:  # einzelne Datei überspringen, nächster Lauf versucht es erneut
                 errors += 1
