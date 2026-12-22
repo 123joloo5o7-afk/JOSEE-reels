@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>josee – beats & loops</title>
+<meta name="claude:search" content="Beat store for the producer josee: trap, rap and experimental beats with MP3 and WAV leases, plus free loops on Telegram. Black and white storefront with a rose-ornament frame around a live oscilloscope player, VHS grain and a serif wordmark. Similar to a BeatStars or Airbit producer page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* IDEA: the reels in a browser – black ink on white paper, a rose frame around a live scope, VHS grain. Dark theme = the inverted reel. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#050505);--ink:light-dark(#0b0b0b,#f4f4f2);--mute:light-dark(#5d5d5a,#a3a29e);--line:light-dark(#0b0b0b,#f4f4f2);--soft:light-dark(#f1f1ef,#121212);--inv:light-dark(0,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+a{color:inherit}
+h1,h2,h3,.serif{font-family:"Crimson Text",Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding:clamp(56px,8vw,112px) max(5vw,16px)}
+.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:11px 22px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.btn:hover{background:var(--soft)}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri:hover{opacity:.85}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;background-image:repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 3px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1.5px solid var(--line);padding:12px max(5vw,16px)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:space-between}
+.logo{font:600 34px/1 "Crimson Text",serif;text-decoration:none;letter-spacing:-.02em}
+nav ul{display:flex;flex-wrap:wrap;gap:4px 24px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none;color:var(--mute);font-weight:500;font-size:15px}
+nav ul a:hover{color:var(--ink)}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top">josee</a>
+  <ul><li><a href="#beats">Beats</a></li><li><a href="#licenses">Licenses</a></li><li><a href="#loops">Free loops</a></li><li><a href="#faq">FAQ</a></li><li><a href="https://www.instagram.com/prodbyjosee/">Instagram</a></li></ul>
+</div></nav>
+
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font-size:clamp(44px,6.4vw,76px);line-height:1;margin:0;text-wrap:balance}
+.lead{color:var(--mute);font-size:18px;max-width:36ch;margin:20px 0 30px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.stage{position:relative;aspect-ratio:1200/880;animation:float 6.5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-9px)}}
+.screen{position:absolute;left:13.33%;top:17.05%;width:73.33%;height:62.5%;background:var(--bg);overflow:hidden}
+.screen canvas{position:absolute;inset:0;width:100%;height:100%}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 9%,transparent) 0 1px,transparent 1px 3px)}
+.ro{position:absolute;font:600 13px Inter,sans-serif;z-index:1;color:var(--ink)}
+.ro.tl{top:10px;left:12px}.ro.tr{top:10px;right:12px}
+.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:invert(var(--inv))}
+.stage .cap{position:absolute;left:0;right:0;bottom:0;text-align:center;font:italic 400 clamp(16px,2vw,22px) "Crimson Text",serif;color:var(--mute)}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <div>
+    <h1>Beats & loops by josee</h1>
+    <p class="lead">Trap, rap and experimental beats. Lease them as MP3 or WAV, download instantly, release the same day.</p>
+    <div class="ctas"><button class="btn pri" id="heroPlay">Listen</button><a class="btn" href="#licenses">Licenses</a></div>
+  </div>
+  <div class="stage">
+    <div class="screen"><span class="ro tl" id="roName">idle</span><span class="ro tr" id="roBpm">130 bpm</span><canvas id="scope"></canvas></div>
+    <img class="frame" src="frame.png" alt="">
+    <div class="cap">sample this</div>
+  </div>
+</div></header>
+
+<style>
+h2{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 6px}
+.sub{color:var(--mute);margin:0 0 30px;max-width:60ch}
+.list{border-top:1.5px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 90px 70px auto;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent)}
+.pb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.pb:hover,.row.on .pb{background:var(--ink);color:var(--bg)}
+.pb svg{width:14px;height:14px}
+.t{font:600 22px/1.2 "Crimson Text",serif}
+.tags{color:var(--mute);font-size:14px}
+.c{color:var(--mute);font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<section class="band" id="beats" style="padding-top:0"><div class="wrap">
+  <h2>Beats</h2>
+  <p class="sub">Every lease comes with an instant download and a license in your name.</p>
+  <div class="list" id="list"></div>
+</div></section>
+
+<style>
+.lic{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line)}
+.card{padding:28px 24px;display:flex;flex-direction:column;gap:14px;border-right:1.5px solid var(--line)}
+.card:last-child{border-right:0}
+.card.rec{background:var(--ink);color:var(--bg)}
+.card.rec .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.card h3{margin:0;font-size:28px}
+.card .tag{font:500 13px Inter,sans-serif;margin-left:8px;opacity:.75}
+.price{font:600 46px/1 "Crimson Text",serif}
+.card ul{margin:0;padding:0;list-style:none;font-size:15px;flex:1}
+.card li{padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.small{color:var(--mute);font-size:14px;margin-top:16px}
+</style>
+<section class="band" id="licenses" style="border-top:1.5px solid var(--line)"><div class="wrap">
+  <h2>Licenses</h2>
+  <p class="sub">Three simple leases. Upgrade later and only pay the difference.</p>
+  <div class="lic" id="lic"></div>
+  <p class="small">Leases only for now: no stems, no exclusives.</p>
+</div></section>
+
+<style>
+.loops{background:var(--ink);color:var(--bg)}
+.loops .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center}
+.loops h2{color:var(--bg)}
+.loops .sub{color:color-mix(in srgb,var(--bg) 70%,var(--ink));margin:0}
+.loops .btn{border-color:var(--bg);color:var(--bg)}
+.loops .btn.pri{background:var(--bg);color:var(--ink)}
+.loops .ctas{justify-content:flex-end}
+</style>
+<section class="band loops" id="loops"><div class="wrap">
+  <div><h2>Free loops on Telegram</h2><p class="sub">New loops and samples every week, free to flip. Tag @prodbyjosee when you use one.</p></div>
+  <div class="ctas"><button class="btn" id="loopPlay">Play the latest loop</button><a class="btn pri" href="https://t.me/loopsbyjosee">Join t.me/loopsbyjosee</a></div>
+</div></section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+details{border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);padding:16px 0}
+details:first-child{border-top:1.5px solid var(--line)}
+summary{cursor:pointer;font:600 21px/1.3 "Crimson Text",serif;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";color:var(--mute)}
+details[open] summary::after{content:"–"}
+details p{margin:8px 0 0;color:var(--mute)}
+footer{border-top:1.5px solid var(--line);padding:28px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+</style>
+<section class="band" id="faq" style="border-top:1.5px solid var(--line)"><div class="wrap faq">
+  <div><h2>FAQ</h2><p class="sub">Anything else, send a DM on Instagram.</p></div>
+  <div>
+    <details open><summary>How do I get the files?</summary><p>Right after payment you get a download link and a license PDF in your name by email.</p></details>
+    <details><summary>Can I release on Spotify and Apple Music?</summary><p>Yes, with every lease. The leases differ in the stream limit: MP3 10,000, WAV 50,000, Unlimited no limit.</p></details>
+    <details><summary>Do you sell stems or exclusives?</summary><p>Not right now. Every lease includes the full mixed beat as MP3, the WAV and Unlimited leases also as WAV.</p></details>
+    <details><summary>Are the purchased files tagged?</summary><p>No. Previews carry a voice tag, the files you buy are clean.</p></details>
+    <details><summary>How do I credit the producer?</summary><p>Add "prod. by josee" to the title or description of your release.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="wrap"><a class="logo" href="#top" style="font-size:26px">josee</a><span>© 2026 josee · @prodbyjosee · Imprint · Privacy</span></div></footer>
+
+<style>
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:1.5px solid var(--line);padding:10px max(5vw,16px);transform:translateY(110%);transition:transform .3s ease}
+.bar.show{transform:none}
+.bar .wrap{display:grid;grid-template-columns:auto minmax(0,220px) minmax(0,1fr) auto auto;gap:18px;align-items:center}
+.bar .t{font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{-webkit-appearance:none;appearance:none;width:100%;height:24px;background:transparent;cursor:pointer}
+.prog::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--ink) var(--p,0%),color-mix(in srgb,var(--ink) 20%,transparent) var(--p,0%))}
+.prog::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--ink);margin-top:-5.5px}
+.prog::-moz-range-track{height:3px;background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.prog::-moz-range-progress{height:3px;background:var(--ink)}
+.prog::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:var(--ink)}
+.time{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+dialog{border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);width:min(500px,calc(100% - 32px));padding:26px}
+dialog::backdrop{background:#000a}
+.opt{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.opt:has(input:checked){border:1.5px solid var(--ink)}
+.opt input{width:18px;height:18px;accent-color:currentColor}
+.opt span{flex:1}
+.opt b{white-space:nowrap;font:600 20px "Crimson Text",serif}
+.dfoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+.dnote{margin:14px 0 0;padding:12px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:14px}
+@media(max-width:900px){.hero .wrap,.faq,.loops .wrap{grid-template-columns:minmax(0,1fr)}.loops .ctas{justify-content:flex-start}.lic{grid-template-columns:minmax(0,1fr)}.card{border-right:0;border-bottom:1.5px solid var(--line)}.card:last-child{border-bottom:0}}
+@media(max-width:640px){nav ul li:nth-child(-n+2){display:none}.row{grid-template-columns:44px minmax(0,1fr) auto}.row .c{display:none}.bar .wrap{grid-template-columns:auto minmax(0,1fr) auto;gap:12px}.bar .prog{grid-column:1/-1;grid-row:2}.bar .lb{display:none}}
+</style>
+<div class="bar" id="bar" aria-label="Player"><div class="wrap">
+  <button class="pb" id="bPlay" aria-label="Play"></button>
+  <div class="lb"><div class="t serif" id="bT"></div><div class="tags" id="bM"></div></div>
+  <input class="prog" id="prog" type="range" min="0" max="1000" value="0" aria-label="Position">
+  <span class="time" id="time">0:00</span>
+  <button class="btn pri" id="bBuy">License</button>
+</div></div>
+
+<dialog id="dlg" aria-labelledby="dT">
+  <h3 id="dT" style="margin:0;font-size:32px"></h3>
+  <p class="tags" id="dM" style="margin:2px 0 18px"></p>
+  <div id="opts"></div>
+  <div class="dfoot"><button class="btn" id="dClose">Cancel</button><button class="btn pri" id="dGo"></button></div>
+  <p class="dnote" id="dNote" hidden>Demo checkout. On the live store this continues to payment, and the files and license PDF are sent automatically.</p>
+</dialog>
+
+<audio id="au" preload="none"></audio>
+<script>
+{
+const B=[
+ {id:'goofy',t:'Goofy 808s',tags:'Trap · 808',bpm:130,src:'audio/goofy-808s.mp3'},
+ {id:'lead',t:'Sample Lead',tags:'Trap · melodic',bpm:130,src:'audio/sample-lead.mp3'}
+];
+const LOOP={id:'loop',t:'Sample this · c min',tags:'Free loop · on Telegram',bpm:140,src:'audio/sample-140-cmin.mp3',free:1};
+const L=[
+ {id:'mp3',n:'MP3 lease',p:29,f:['MP3, 320 kbps','10,000 streams','1 music video','Credit "prod. by josee"']},
+ {id:'wav',n:'WAV lease',p:49,f:['WAV + MP3','50,000 streams','2 music videos','Paid live performances'],rec:1},
+ {id:'unl',n:'Unlimited',p:99,f:['WAV + MP3','Unlimited streams','Unlimited videos','Radio and paid shows']}
+];
+const $=id=>document.getElementById(id);
+const playI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
+const pauseI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
+const au=$('au'),cache={};
+let cur=B[0],playing=false,ac=null,an=null,buf=null;
+
+async function srcFor(b){
+  if(cache[b.id])return cache[b.id];
+  try{const r=await fetch(b.src);if(!r.ok)throw 0;cache[b.id]=URL.createObjectURL(await r.blob())}catch(e){cache[b.id]=b.src}
+  return cache[b.id];
+}
+function initAudio(){
+  if(ac)return;
+  try{ac=new(window.AudioContext||window.webkitAudioContext)();const s=ac.createMediaElementSource(au);an=ac.createAnalyser();an.fftSize=2048;buf=new Float32Array(an.fftSize);s.connect(an);an.connect(ac.destination)}catch(e){ac=null;an=null}
+}
+async function toggle(b){
+  initAudio();if(ac&&ac.state==='suspended')ac.resume();
+  if(b===cur&&playing){au.pause();return}
+  if(b!==cur||!au.src){cur=b;au.src=await srcFor(b)}
+  try{await au.play()}catch(e){}
+}
+au.addEventListener('play',()=>{playing=true;$('bar').classList.add('show');ui()});
+au.addEventListener('pause',()=>{playing=false;ui()});
+au.addEventListener('ended',()=>{playing=false;au.currentTime=0;ui()});
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+au.addEventListener('timeupdate',()=>{const p=au.duration?au.currentTime/au.duration:0;$('prog').value=Math.round(p*1000);$('prog').style.setProperty('--p',p*100+'%');$('time').textContent=fmt(au.currentTime)+' / '+fmt(au.duration)});
+$('prog').addEventListener('input',e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration});
+
+function ui(){
+  $('list').innerHTML=B.map(b=>{const on=b===cur&&playing;return `<div class="row${on?' on':''}">
+    <button class="pb" data-play="${b.id}" aria-label="${on?'Pause':'Play'} ${b.t}">${on?pauseI:playI}</button>
+    <div><div class="t">${b.t}</div><div class="tags">${b.tags}</div></div>
+    <span class="c">${b.bpm} bpm</span><span class="c">Lease</span>
+    <button class="btn" data-buy="${b.id}">From $${L[0].p}</button></div>`}).join('');
+  $('bPlay').innerHTML=playing?pauseI:playI;$('bPlay').setAttribute('aria-label',playing?'Pause':'Play');
+  $('bT').textContent=cur.t;$('bM').textContent=cur.tags+' · '+cur.bpm+' bpm';
+  $('bBuy').textContent=cur.free?'Get it free':'License';
+  $('heroPlay').textContent=playing&&!cur.free?'Pause':'Listen';
+  $('loopPlay').textContent=playing&&cur.free?'Pause':'Play the latest loop';
+  $('roBpm').textContent=cur.bpm+' bpm';$('roName').textContent=playing?cur.t.toLowerCase():'idle';
+}
+$('lic').innerHTML=L.map(l=>`<div class="card${l.rec?' rec':''}"><h3>${l.n}${l.rec?'<span class="tag">most picked</span>':''}</h3><div class="price">$${l.p}</div><ul>${l.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn${l.rec?'':' pri'}" data-lic="${l.id}">Select</button></div>`).join('');
+
+document.addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]'),by=e.target.closest('[data-buy]'),lc=e.target.closest('[data-lic]');
+  if(p)toggle(B.find(b=>b.id===p.dataset.play));
+  if(by)openBuy(B.find(b=>b.id===by.dataset.buy),'wav');
+  if(lc)openBuy(cur.free?B[0]:cur,lc.dataset.lic);
+});
+$('heroPlay').addEventListener('click',()=>toggle(cur.free?B[0]:cur));
+$('loopPlay').addEventListener('click',()=>toggle(LOOP));
+$('bPlay').addEventListener('click',()=>toggle(cur));
+$('bBuy').addEventListener('click',()=>{if(cur.free)location.hash='loops';else openBuy(cur,'wav')});
+
+/* Oszilloskop im Rosenrahmen */
+const cv=$('scope'),cx=cv.getContext('2d');let W=0,H=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function size(){const r=cv.getBoundingClientRect(),dp=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dp;cv.height=H*dp;cx.setTransform(dp,0,0,dp,0,0);draw()}
+const scopeRO=new ResizeObserver(size);scopeRO.observe(cv);
+function draw(){
+  if(!W)return;
+  const ink=getComputedStyle(document.body).color;
+  cx.clearRect(0,0,W,H);
+  const n=260,pts=[];
+  if(playing&&an){
+    an.getFloatTimeDomainData(buf);
+    let tr=0;for(let i=1;i<buf.length/2;i++){if(buf[i-1]<0&&buf[i]>=0){tr=i;break}}
+    const span=Math.floor(an.context.sampleRate*.04);let pk=.05;
+    for(let i=0;i<span;i++)pk=Math.max(pk,Math.abs(buf[tr+i]||0));
+    for(let i=0;i<n;i++){const u=i/(n-1);pts.push((buf[tr+Math.floor(u*span)]||0)/pk*.36*Math.sin(Math.PI*u)**.6)}
+  }else{
+    const t=reduce?0:performance.now()/1000;
+    for(let i=0;i<n;i++){const u=i/(n-1);pts.push(.03*Math.sin(u*Math.PI*8+t*2)*Math.sin(Math.PI*u))}
+  }
+  cx.beginPath();pts.forEach((v,i)=>{const x=i/(n-1)*W,y=H/2-v*H;i?cx.lineTo(x,y):cx.moveTo(x,y)});
+  cx.strokeStyle=ink;cx.lineWidth=2.2;cx.lineJoin='round';cx.lineCap='round';cx.stroke();
+}
+(function loop(){if(playing||!reduce)draw();requestAnimationFrame(loop)})();
+
+const dlg=$('dlg');
+function openBuy(b,pick){
+  $('dT').textContent=b.t;$('dM').textContent=b.bpm+' bpm · choose a lease';
+  $('opts').innerHTML=L.map(l=>`<label class="opt"><input type="radio" name="lic" value="${l.id}"${l.id===pick?' checked':''}><span>${l.n}<br><small class="tags">${l.f[0]} · ${l.f[1]}</small></span><b>$${l.p}</b></label>`).join('');
+  $('dNote').hidden=true;upd();
+  if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
+}
+function upd(){const v=(dlg.querySelector('input[name=lic]:checked')||{}).value;const l=L.find(x=>x.id===v)||L[1];$('dGo').textContent='Checkout · $'+l.p}
+$('opts').addEventListener('change',upd);
+$('dGo').addEventListener('click',()=>{$('dNote').hidden=false});
+$('dClose').addEventListener('click',()=>{dlg.close?dlg.close():dlg.removeAttribute('open')});
+ui();
+}
+</script>
+</body>
+</html>
