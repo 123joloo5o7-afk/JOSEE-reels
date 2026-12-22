@@ -97,9 +97,11 @@ def brightness(x, sr):
     return float(np.median((S * f).sum(1) / (S.sum(1) + 1e-9))) if len(S) else 2000.0
 
 
-def render(beat_path, out_path, design, title):
-    """Rosen-Look (v4 clean): Schwarz-Weiß ohne VHS, je nach Beat hell oder invertiert."""
-    bpm = detect_bpm(beat_path)
+def render(beat_path, out_path, design, title, rec=None):
+    """Rosen-Look (v4 clean): Schwarz-Weiß ohne VHS, je nach Beat hell oder invertiert.
+    rec = FL-Bildschirmaufnahme zum Beat (Wiedergabe ab Takt 1), sonst nur Visualizer."""
+    named = re.search(r"(?i)(\d{2,3})\s*_?bpm", os.path.basename(beat_path))
+    bpm = int(named.group(1)) if named else detect_bpm(beat_path)   # BPM im Dateinamen hat Vorrang
     x, sr = load_audio(beat_path)
     bar = 240 / bpm
     total_bars = int(len(x) / sr / bar)
@@ -110,6 +112,13 @@ def render(beat_path, out_path, design, title):
     cmd = [sys.executable, os.path.join(HERE, "render", "card_reel.py"), "--audio", beat_path,
            "--title", f"{title}|{bpm} bpm", "--novhs", "--start", f"{drop_bar * bar:.3f}",
            "--dur", f"{bars * bar:.3f}", "--out", out_path] + (["--dark"] if dark else [])
+    if rec:
+        sys.path.insert(0, os.path.join(HERE, "render"))
+        from fl_sync import play_onset, default_crop
+        onset = play_onset(rec)
+        cx, cy, cw, ch = default_crop(rec)
+        cmd += ["--fl", rec, "--fl-start", f"{onset:.2f}", "--fl-crop", str(cx), str(cy), str(cw), str(ch)]
+        print(f"  Aufnahme: Play bei {onset:.2f} s erkannt")
     subprocess.run(cmd, check=True)
     return bpm, drop_bar
 
@@ -133,7 +142,15 @@ def list_beats(_svc, fid):
         files.append({"id": m.group(1), "name": name})
     if not files and "flip-entry" not in r.text:
         print("Hinweis: Ordner leer oder nicht per Link freigegeben ('Jeder mit dem Link: Betrachter').")
-    return [f for f in files if f["name"].lower().endswith(AUDIO_EXT)]
+    return [f for f in files if f["name"].lower().endswith(AUDIO_EXT + VIDEO_EXT)]
+
+
+VIDEO_EXT = (".mov", ".mp4", ".m4v")
+WAIT_FOR_RECORDING_H = 12   # so lange wartet ein Beat auf seine Aufnahme, danach Reel ohne
+
+
+def match_key(name):
+    return re.sub(r"[^a-z0-9]", "", clean_title(os.path.splitext(name)[0]).lower())
 
 
 def download(_svc, file_id, path):
@@ -200,22 +217,40 @@ def main():
         return
 
     st = load_state()
+    pend = st.setdefault("_pending", {})
     svc = None
-    beats = [b for b in list_beats(svc, folder_id()) if b["id"] not in st]
-    print(f"{len(beats)} neue Beats")
-    for b in beats[:MAX_PER_RUN]:
+    allf = list_beats(svc, folder_id())
+    videos = {match_key(f["name"]): f for f in allf if f["name"].lower().endswith(VIDEO_EXT)}
+    beats = [b for b in allf if b["name"].lower().endswith(AUDIO_EXT) and b["id"] not in st]
+    print(f"{len(beats)} neue Beats, {len(videos)} Aufnahmen im Ordner")
+    ready = []
+    for b in beats:
+        v = videos.get(match_key(b["name"]))
+        first = pend.setdefault(b["id"], time.time())
+        if v or time.time() - first > WAIT_FOR_RECORDING_H * 3600:
+            ready.append((b, v))
+        else:
+            print(f"… {b['name']}: warte auf Bildschirmaufnahme (gleicher Name, .mov/.mp4)")
+    save_state(st)
+    for b, v in ready[:MAX_PER_RUN]:
         design = DESIGNS[len(st) % len(DESIGNS)]
         title = clean_title(b["name"])
         with tempfile.TemporaryDirectory() as td:
             src = os.path.join(td, b["name"])
             download(svc, b["id"], src)
+            rec = None
+            if v:
+                rec = os.path.join(td, "rec" + os.path.splitext(v["name"])[1].lower())
+                download(svc, v["id"], rec)
             out = os.path.join(td, "reel.mp4")
             try:
-                bpm, drop = render(src, out, design, title)
+                bpm, drop = render(src, out, design, title, rec)
                 cap = caption(title, bpm)
                 url = publish_release(out, title, design, cap, b["id"])
                 st[b["id"]] = {"name": b["name"], "title": title, "bpm": bpm, "drop_bar": drop,
-                               "design": design, "video": url, "at": time.strftime("%Y-%m-%d %H:%M")}
+                               "design": design, "video": url, "recording": v["name"] if v else None,
+                               "at": time.strftime("%Y-%m-%d %H:%M")}
+                pend.pop(b["id"], None)
                 print(f"✓ {title}: {bpm} BPM, Design {design} -> {url}")
             except Exception as e:  # ein kaputter Beat soll die anderen nicht blockieren
                 st[b["id"]] = {"name": b["name"], "error": str(e)[:300], "at": time.strftime("%Y-%m-%d %H:%M")}
