@@ -109,13 +109,24 @@ def render(beat_path, out_path, design, title, rec=None):
     drop_bar, _ = find_drop(x, sr, bpm)
     drop_bar = max(0, min(drop_bar, total_bars - bars))
     dark = brightness(x, sr) < 1650
+    onset = None
+    if rec:
+        sys.path.insert(0, os.path.join(HERE, "render"))
+        from fl_sync import play_onset
+        onset = play_onset(rec)
+        rec_dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                                        "-of", "csv=p=0", rec], capture_output=True, text=True).stdout or 0)
+        rec_bars = int((rec_dur - onset - 0.3) / bar)      # so viele Takte zeigt die Aufnahme
+        if rec_bars >= bars:
+            drop_bar = min(drop_bar, rec_bars - bars)        # Ausschnitt muss in der Aufnahme liegen
+        else:
+            print(f"  Aufnahme nur {rec_bars} Takte lang – Reel ohne Aufnahme")
+            rec = None
     cmd = [sys.executable, os.path.join(HERE, "render", "card_reel.py"), "--audio", beat_path,
            "--title", f"{title}|{bpm} bpm", "--novhs", "--start", f"{drop_bar * bar:.3f}",
            "--dur", f"{bars * bar:.3f}", "--out", out_path] + (["--dark"] if dark else [])
     if rec:
-        sys.path.insert(0, os.path.join(HERE, "render"))
-        from fl_sync import play_onset, default_crop
-        onset = play_onset(rec)
+        from fl_sync import default_crop
         cx, cy, cw, ch = default_crop(rec)
         cmd += ["--fl", rec, "--fl-start", f"{onset:.2f}", "--fl-crop", str(cx), str(cy), str(cw), str(ch)]
         print(f"  Aufnahme: Play bei {onset:.2f} s erkannt")

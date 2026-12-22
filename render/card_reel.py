@@ -374,6 +374,8 @@ def main():
         raw = rd.stdout.read(fsz) if rd else b""
         if len(raw) == fsz:
             last = np.frombuffer(raw, np.uint8).reshape(sh, pw, 3)
+        elif last is None:
+            last = np.zeros((sh, pw, 3), np.uint8)
         t = f / FPS
         if stills and not any(abs(t - s) < 0.5 / FPS for s in stills):
             continue
