@@ -9,7 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* IDEA: the reels in a browser – black ink on white paper, a rose frame around a live scope, VHS grain. Dark theme = the inverted reel. */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#050505);--ink:light-dark(#0b0b0b,#f4f4f2);--mute:light-dark(#5d5d5a,#a3a29e);--line:light-dark(#0b0b0b,#f4f4f2);--soft:light-dark(#f1f1ef,#121212);--inv:light-dark(0,1)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#050505);--ink:light-dark(#0b0b0b,#f4f4f2);--mute:light-dark(#5d5d5a,#a3a29e);--line:light-dark(#0b0b0b,#f4f4f2);--soft:light-dark(#f1f1ef,#121212)}
+.inv{filter:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .inv{filter:invert(1)}}
+:root[data-theme=dark] .inv{filter:invert(1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:72px}
@@ -54,7 +57,7 @@ h1{font-size:clamp(44px,6.4vw,76px);line-height:1;margin:0;text-wrap:balance}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--ink) 9%,transparent) 0 1px,transparent 1px 3px)}
 .ro{position:absolute;font:600 13px Inter,sans-serif;z-index:1;color:var(--ink)}
 .ro.tl{top:10px;left:12px}.ro.tr{top:10px;right:12px}
-.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;filter:invert(var(--inv))}
+.frame{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .stage .cap{position:absolute;left:0;right:0;bottom:0;text-align:center;font:italic 400 clamp(16px,2vw,22px) "Crimson Text",serif;color:var(--mute)}
 </style>
 <header class="band hero" id="top"><div class="wrap">
@@ -65,7 +68,7 @@ h1{font-size:clamp(44px,6.4vw,76px);line-height:1;margin:0;text-wrap:balance}
   </div>
   <div class="stage">
     <div class="screen"><span class="ro tl" id="roName">idle</span><span class="ro tr" id="roBpm">130 bpm</span><canvas id="scope"></canvas></div>
-    <img class="frame" src="frame.png" alt="">
+    <img class="frame inv" src="frame.png" alt="">
     <div class="cap">sample this</div>
   </div>
 </div></header>
@@ -81,7 +84,7 @@ h2{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 6px}
 .t{font:600 22px/1.2 "Crimson Text",serif}
 .tags{color:var(--mute);font-size:14px}
 .soon{text-align:center;padding:clamp(48px,8vw,96px) 0 clamp(40px,6vw,72px)}
-.soon img{width:min(100%,1000px);height:auto;filter:invert(var(--inv));animation:float 6.5s ease-in-out infinite}
+.soon img{width:min(100%,1000px);height:auto;animation:float 6.5s ease-in-out infinite}
 .soon p{color:var(--mute);margin:18px 0 0}
 .c{color:var(--mute);font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
@@ -232,7 +235,7 @@ function ui(){
     <button class="pb" data-play="${b.id}" aria-label="${on?'Pause':'Play'} ${b.t}">${on?pauseI:playI}</button>
     <div><div class="t">${b.t}</div><div class="tags">${b.tags}</div></div>
     <span class="c">${b.bpm} bpm</span><span class="c">Lease</span>
-    <button class="btn" data-buy="${b.id}">From $${L[0].p}</button></div>`}).join(''):'<div class="soon"><img src="coming-soon.png" alt="Coming soon. New beats every week"><p>Follow <a href="https://www.instagram.com/prodbyjosee/">@prodbyjosee</a> so you don\'t miss the drop.</p></div>';
+    <button class="btn" data-buy="${b.id}">From $${L[0].p}</button></div>`}).join(''):'<div class="soon"><img class="inv" src="coming-soon.png" alt="Coming soon. New beats every week"><p>Follow <a href="https://www.instagram.com/prodbyjosee/">@prodbyjosee</a> so you don\'t miss the drop.</p></div>';
   $('bPlay').innerHTML=playing?pauseI:playI;$('bPlay').setAttribute('aria-label',playing?'Pause':'Play');
   $('bT').textContent=cur.t;$('bM').textContent=cur.tags+' · '+cur.bpm+' bpm';
   $('bBuy').textContent=cur.free?'Get it free':'License';
