@@ -149,6 +149,28 @@ VIDEO_EXT = (".mov", ".mp4", ".m4v")
 WAIT_FOR_RECORDING_H = 12   # so lange wartet ein Beat auf seine Aufnahme, danach Reel ohne
 
 
+SLOT_HOURS = (17, 20)
+
+
+def next_slot(st):
+    """nächster freier Posting-Termin (17 oder 20 Uhr Berlin), frühestens 90 min ab jetzt"""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    tz = ZoneInfo("Europe/Berlin")
+    earliest = datetime.now(tz) + timedelta(minutes=90)
+    last = st.get("_last_slot")
+    if last:
+        earliest = max(earliest, datetime.fromisoformat(last) + timedelta(minutes=1))
+    day = earliest.replace(hour=0, minute=0, second=0, microsecond=0)
+    while True:
+        for h in SLOT_HOURS:
+            c = day.replace(hour=h)
+            if c >= earliest:
+                st["_last_slot"] = c.isoformat()
+                return c.isoformat()
+        day += timedelta(days=1)
+
+
 def match_key(name):
     return re.sub(r"[^a-z0-9]", "", clean_title(os.path.splitext(name)[0]).lower())
 
@@ -187,7 +209,7 @@ def publish_release(mp4, title, design, cap, file_id):
     p.raise_for_status()
     # nach dem Veröffentlichen hat das Video seinen endgültigen Link (mit Tag statt "untagged")
     asset_url = f"https://github.com/{repo}/releases/download/{tag}/{fname}"
-    p = requests.patch(rel["url"], headers=h, json={"body": cap + f"\n\nvideo: {asset_url}"})
+    p = requests.patch(rel["url"], headers=h, json={"body": cap + (f"\n\nslot: {slot}" if slot else "") + f"\n\nvideo: {asset_url}"})
     p.raise_for_status()
     return asset_url
 
@@ -246,9 +268,10 @@ def main():
             try:
                 bpm, drop = render(src, out, design, title, rec)
                 cap = caption(title, bpm)
-                url = publish_release(out, title, design, cap, b["id"])
+                slot = next_slot(st)
+                url = publish_release(out, title, design, cap, b["id"], slot)
                 st[b["id"]] = {"name": b["name"], "title": title, "bpm": bpm, "drop_bar": drop,
-                               "design": design, "video": url, "recording": v["name"] if v else None,
+                               "design": design, "video": url, "slot": slot, "recording": v["name"] if v else None,
                                "at": time.strftime("%Y-%m-%d %H:%M")}
                 pend.pop(b["id"], None)
                 print(f"✓ {title}: {bpm} BPM, Design {design} -> {url}")
