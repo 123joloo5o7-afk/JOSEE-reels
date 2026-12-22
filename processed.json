@@ -8,10 +8,8 @@
     "video": "https://github.com/123joloo5o7-afk/JOSEE-reels/releases/download/untagged-6745c413c88f6045de45/calm_d01.mp4",
     "at": "2026-12-10 15:32"
   },
-  "_pending": {
-    "1kvJGqFVEaEGtZFZxsXxQAT8aqxwIEX1n": 1797972477.893512
-  },
-  "_last_slot": "2026-12-24T20:00:00+01:00",
+  "_pending": {},
+  "_last_slot": "2026-12-25T17:00:00+01:00",
   "1l9FHjxPC0INpKQ8QhbouR3uNn18IQa4H": {
     "name": "125bpm Archenoa.mp3",
     "title": "Archenoa",
@@ -22,5 +20,16 @@
     "slot": "2026-12-24T20:00:00+01:00",
     "recording": "125bpm Archenoa.mov",
     "at": "2026-12-22 20:51"
+  },
+  "1kvJGqFVEaEGtZFZxsXxQAT8aqxwIEX1n": {
+    "name": "130bpm Mean.mp3",
+    "title": "Mean",
+    "bpm": 130,
+    "drop_bar": 42,
+    "design": 5,
+    "video": "https://github.com/123joloo5o7-afk/JOSEE-reels/releases/download/reel-20261222-220327-1kvJGq/mean_d05.mp4",
+    "slot": "2026-12-25T17:00:00+01:00",
+    "recording": "130bpm Mean.mov",
+    "at": "2026-12-22 22:03"
   }
 }
