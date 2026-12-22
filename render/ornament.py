@@ -202,10 +202,9 @@ def garland(ink, p0, p1, outward, rng, avoid=()):
         leaf(ink, p, np.arctan2(*(u * 0.6 + n * side * 0.8)[::-1]), 19, 5.5, veins=False)
 
 
-def title_block(ink, cx, cy, lines, font, rng):
+def title_block(ink, cx, cy, lines, font, rng, sizes=(74, 40)):
     """Titel in Schwarz + Blumenschmuck links/rechts und Ranke darunter"""
     from PIL import Image, ImageDraw, ImageFont
-    sizes = [74, 40]
     f = [ImageFont.truetype(font, sz * S) for sz in sizes]
     im = Image.new("L", (ink.w * S, ink.h * S), 0); d = ImageDraw.Draw(im)
     y = cy * S
