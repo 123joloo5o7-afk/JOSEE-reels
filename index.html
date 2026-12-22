@@ -189,10 +189,7 @@ dialog::backdrop{background:#000a}
 <audio id="au" preload="none"></audio>
 <script>
 {
-const B=[
- {id:'goofy',t:'Goofy 808s',tags:'Trap · 808',bpm:130,src:'audio/goofy-808s.mp3'},
- {id:'lead',t:'Sample Lead',tags:'Trap · melodic',bpm:130,src:'audio/sample-lead.mp3'}
-];
+const B=[];
 const LOOP={id:'loop',t:'Sample this · c min',tags:'Free loop · on Telegram',bpm:140,src:'audio/sample-140-cmin.mp3',free:1};
 const L=[
  {id:'mp3',n:'MP3 lease',p:29,f:['MP3, 320 kbps','10,000 streams','1 music video','Credit "prod. by josee"']},
@@ -203,7 +200,7 @@ const $=id=>document.getElementById(id);
 const playI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>';
 const pauseI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>';
 const au=$('au'),cache={};
-let cur=B[0],playing=false,ac=null,an=null,buf=null;
+let cur=B[0]||LOOP,playing=false,ac=null,an=null,buf=null;
 
 async function srcFor(b){
   if(cache[b.id])return cache[b.id];
@@ -228,15 +225,15 @@ au.addEventListener('timeupdate',()=>{const p=au.duration?au.currentTime/au.dura
 $('prog').addEventListener('input',e=>{if(au.duration)au.currentTime=e.target.value/1000*au.duration});
 
 function ui(){
-  $('list').innerHTML=B.map(b=>{const on=b===cur&&playing;return `<div class="row${on?' on':''}">
+  $('list').innerHTML=B.length?B.map(b=>{const on=b===cur&&playing;return `<div class="row${on?' on':''}">
     <button class="pb" data-play="${b.id}" aria-label="${on?'Pause':'Play'} ${b.t}">${on?pauseI:playI}</button>
     <div><div class="t">${b.t}</div><div class="tags">${b.tags}</div></div>
     <span class="c">${b.bpm} bpm</span><span class="c">Lease</span>
-    <button class="btn" data-buy="${b.id}">From $${L[0].p}</button></div>`}).join('');
+    <button class="btn" data-buy="${b.id}">From $${L[0].p}</button></div>`}).join(''):'<p class="sub" style="padding:22px 0;margin:0">New beats drop soon. Follow <a href="https://www.instagram.com/prodbyjosee/">@prodbyjosee</a> so you don\'t miss them.</p>';
   $('bPlay').innerHTML=playing?pauseI:playI;$('bPlay').setAttribute('aria-label',playing?'Pause':'Play');
   $('bT').textContent=cur.t;$('bM').textContent=cur.tags+' · '+cur.bpm+' bpm';
   $('bBuy').textContent=cur.free?'Get it free':'License';
-  $('heroPlay').textContent=playing&&!cur.free?'Pause':'Listen';
+  $('heroPlay').textContent=playing&&(!cur.free||!B.length)?'Pause':'Listen';
   $('loopPlay').textContent=playing&&cur.free?'Pause':'Play the latest loop';
   $('roBpm').textContent=cur.bpm+' bpm';$('roName').textContent=playing?cur.t.toLowerCase():'idle';
 }
@@ -246,9 +243,9 @@ document.addEventListener('click',e=>{
   const p=e.target.closest('[data-play]'),by=e.target.closest('[data-buy]'),lc=e.target.closest('[data-lic]');
   if(p)toggle(B.find(b=>b.id===p.dataset.play));
   if(by)openBuy(B.find(b=>b.id===by.dataset.buy),'wav');
-  if(lc)openBuy(cur.free?B[0]:cur,lc.dataset.lic);
+  if(lc){if(!B.length)location.hash='beats';else openBuy(cur.free?B[0]:cur,lc.dataset.lic)}
 });
-$('heroPlay').addEventListener('click',()=>toggle(cur.free?B[0]:cur));
+$('heroPlay').addEventListener('click',()=>toggle(B.length?(cur.free?B[0]:cur):LOOP));
 $('loopPlay').addEventListener('click',()=>toggle(LOOP));
 $('bPlay').addEventListener('click',()=>toggle(cur));
 $('bBuy').addEventListener('click',()=>{if(cur.free)location.hash='loops';else openBuy(cur,'wav')});
