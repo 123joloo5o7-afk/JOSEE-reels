@@ -85,7 +85,20 @@ def caption(title, bpm):
             f"prod. by josee (@prodbyjosee)\n\n{HASHTAGS}")
 
 
+def brightness(x, sr):
+    """Spektraler Schwerpunkt (Hz): dunkle, bassige Beats < ~1650 Hz bekommen die schwarze Version."""
+    import numpy as np
+    n = 4096
+    m = x if x.ndim == 1 else x.mean(1)
+    fr = m[:len(m) // n * n].reshape(-1, n) * np.hanning(n)
+    S = np.abs(np.fft.rfft(fr, axis=1)); f = np.fft.rfftfreq(n, 1 / sr)
+    e = S.sum(1); keep = e > np.percentile(e, 30) if len(e) else e
+    S = S[keep] if len(e) else S
+    return float(np.median((S * f).sum(1) / (S.sum(1) + 1e-9))) if len(S) else 2000.0
+
+
 def render(beat_path, out_path, design, title):
+    """Rosen-Look (v4 clean): Schwarz-Weiß ohne VHS, je nach Beat hell oder invertiert."""
     bpm = detect_bpm(beat_path)
     x, sr = load_audio(beat_path)
     bar = 240 / bpm
@@ -93,9 +106,10 @@ def render(beat_path, out_path, design, title):
     bars = max(8, int(round(29 / bar)))
     drop_bar, _ = find_drop(x, sr, bpm)
     drop_bar = max(0, min(drop_bar, total_bars - bars))
-    cmd = [sys.executable, os.path.join(HERE, "render", "calm_designs.py"), beat_path,
-           "--bpm", str(bpm), "--drop-bar", str(drop_bar), "--bars", str(bars),
-           "--title", title, "--design", str(design), "--out", out_path]
+    dark = brightness(x, sr) < 1650
+    cmd = [sys.executable, os.path.join(HERE, "render", "card_reel.py"), "--audio", beat_path,
+           "--title", f"{title}|{bpm} bpm", "--novhs", "--start", f"{drop_bar * bar:.3f}",
+           "--dur", f"{bars * bar:.3f}", "--out", out_path] + (["--dark"] if dark else [])
     subprocess.run(cmd, check=True)
     return bpm, drop_bar
 
