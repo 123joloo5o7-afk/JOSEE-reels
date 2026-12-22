@@ -196,6 +196,7 @@ dialog::backdrop{background:#000a}
 <script>
 {
 const B=[];
+fetch('beats.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(d=>{(d||[]).forEach(b=>B.push({id:b.id,t:b.t,tags:[b.tags,b.key].filter(Boolean).join(' · '),bpm:b.bpm||'',src:b.src||'',buy:b.buy,img:b.img}));if(!playing&&B.length)cur=B[0];ui()}).catch(()=>{});
 const LOOP={id:'loop',t:'Sample this · c min',tags:'Free loop · on Telegram',bpm:140,src:'audio/sample-140-cmin.mp3',free:1};
 const L=[
  {id:'mp3',n:'MP3 lease',p:20,f:['MP3, 320 kbps','10,000 streams','1 music video','Credit "prod. by josee"']},
@@ -248,13 +249,13 @@ $('lic').innerHTML=L.map(l=>`<div class="card${l.rec?' rec':''}"><h3>${l.n}${l.r
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-play]'),by=e.target.closest('[data-buy]'),lc=e.target.closest('[data-lic]');
   if(p)toggle(B.find(b=>b.id===p.dataset.play));
-  if(by)openBuy(B.find(b=>b.id===by.dataset.buy),'wav');
-  if(lc){if(!B.length)location.hash='beats';else openBuy(cur.free?B[0]:cur,lc.dataset.lic)}
+  if(by){const b=B.find(x=>x.id===by.dataset.buy);if(b&&b.buy)window.open(b.buy,'_blank','noopener');else openBuy(b,'wav')}
+  if(lc){const b=cur.free?B[0]:cur;if(!b)location.hash='beats';else if(b.buy)window.open(b.buy,'_blank','noopener');else openBuy(b,lc.dataset.lic)}
 });
 $('heroPlay').addEventListener('click',()=>toggle(B.length?(cur.free?B[0]:cur):LOOP));
 $('loopPlay').addEventListener('click',()=>toggle(LOOP));
 $('bPlay').addEventListener('click',()=>toggle(cur));
-$('bBuy').addEventListener('click',()=>{if(cur.free)location.hash='loops';else openBuy(cur,'wav')});
+$('bBuy').addEventListener('click',()=>{if(cur.free)location.hash='loops';else if(cur.buy)window.open(cur.buy,'_blank','noopener');else openBuy(cur,'wav')});
 
 /* Oszilloskop im Rosenrahmen */
 const cv=$('scope'),cx=cv.getContext('2d');let W=0,H=0;
