@@ -199,7 +199,7 @@ def download(_svc, file_id, path):
 
 
 # ---------- GitHub Release ----------
-def publish_release(mp4, title, design, cap, file_id):
+def publish_release(mp4, title, design, cap, file_id, slot=None):
     import requests
     repo = os.environ["GITHUB_REPOSITORY"]
     tok = os.environ["GITHUB_TOKEN"]

@@ -1,20 +1,13 @@
 {
-  "1V7w4_de4XQ_EGRVbLDewYxluxawAmVdh": {
-    "name": "Calm @josee.wav",
-    "title": "Calm",
-    "bpm": 180,
-    "drop_bar": 4,
-    "design": 1,
-    "video": "https://github.com/123joloo5o7-afk/JOSEE-reels/releases/download/untagged-6745c413c88f6045de45/calm_d01.mp4",
-    "at": "2026-12-10 15:32"
-  },
-  "_pending": {
-    "1l9FHjxPC0INpKQ8QhbouR3uNn18IQa4H": 1797972229.0254953
-  },
-  "_last_slot": "2026-12-24T17:00:00+01:00",
-  "1l9FHjxPC0INpKQ8QhbouR3uNn18IQa4H": {
-    "name": "125bpm Archenoa.mp3",
-    "error": "publish_release() takes 5 positional arguments but 6 were given",
-    "at": "2026-12-22 20:46"
-  }
+ "1V7w4_de4XQ_EGRVbLDewYxluxawAmVdh": {
+  "name": "Calm @josee.wav",
+  "title": "Calm",
+  "bpm": 180,
+  "drop_bar": 4,
+  "design": 1,
+  "video": "https://github.com/123joloo5o7-afk/JOSEE-reels/releases/download/untagged-6745c413c88f6045de45/calm_d01.mp4",
+  "at": "2026-12-10 15:32"
+ },
+ "_pending": {},
+ "_last_slot": "2026-12-24T17:00:00+01:00"
 }
