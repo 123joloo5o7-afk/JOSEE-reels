@@ -1,0 +1,61 @@
+Withdraw from contract / Vertrag widerrufen
+<h1>Withdraw from contract</h1>
+<p>Vertrag widerrufen <span class="mute">· <a href="#notice">Withdrawal notice</a> · <a href="#de" lang="de">Widerrufsbelehrung</a></span></p>
+<div class="box">
+<form id="f">
+<label for="n">Your name / Dein Name</label><input id="n" name="name" required maxlength="120" autocomplete="name">
+<label for="o">Order / Bestellung</label><input id="o" name="order" required maxlength="200" placeholder="Beat title and order date or number">
+<label for="m">Email for the confirmation / E-Mail für die Bestätigung</label><input id="m" name="email" type="email" required maxlength="200" autocomplete="email">
+<button class="btn">Continue / Weiter</button>
+</form>
+<div id="c" hidden><p><b>Please check / Bitte prüfen</b></p><p id="s"></p>
+<button class="btn" id="go">Confirm withdrawal / Widerruf bestätigen</button> <button class="btn alt" id="back">Change / Ändern</button></div>
+<p id="r" role="status" hidden></p>
+</div>
+<p class="mute">You do not need to give a reason. The confirmation of receipt arrives by email with date and time. You can also simply write to {{mail}}.</p>
+<script>
+{
+const H="{{withdraw_hook}}",$=i=>document.getElementById(i),f=$('f'),c=$('c'),r=$('r');
+const text=()=>'I hereby withdraw from my contract / Hiermit widerrufe ich meinen Vertrag: '+$('o').value+' – '+$('n').value+' – '+$('m').value;
+const say=t=>{r.textContent=t;r.hidden=false};
+f.addEventListener('submit',e=>{e.preventDefault();$('s').textContent=text();f.hidden=true;c.hidden=false;r.hidden=true;$('go').focus()});
+$('back').addEventListener('click',()=>{c.hidden=true;f.hidden=false;r.hidden=true});
+$('go').addEventListener('click',async()=>{
+  $('go').disabled=true;
+  try{
+    if(!H)throw 0;
+    const q=await fetch(H,{method:'POST',body:new URLSearchParams({name:$('n').value,order:$('o').value,email:$('m').value})});
+    if(!q.ok)throw 0;
+    c.hidden=true;say('Sent. You will get the confirmation by email shortly. / Gesendet. Du bekommst gleich eine Bestätigung per E-Mail.');
+  }catch(e){$('go').disabled=false;say('That did not work. Please send your withdrawal by email to {{email}}. / Das hat nicht geklappt. Bitte schick den Widerruf per E-Mail an {{email}}.')}
+});
+}
+</script>
+<hr class="sep" id="notice">
+<h1>Withdrawal notice</h1>
+<h2>Right of withdrawal</h2>
+<p>If you are a consumer, you have the right to withdraw from this contract within 14 days without giving any reason. The withdrawal period ends 14 days after the day the contract was concluded.</p>
+<p>To exercise the right, inform me ({{addr1}}, phone {{phone}}, email {{email}}) of your decision by a clear statement, for example a letter or an email. You may use the model form below, but you do not have to.</p>
+<p>You can also withdraw online at prodjosee.com/withdraw.html. If you use this function, I will promptly send you a confirmation of receipt on a durable medium, for example by email, with the content of your withdrawal and the date and time it was received.</p>
+<p>To meet the deadline, it is enough to send your withdrawal before the period ends. For purchases where Payhip is your contract partner, you can send it here as well; I make sure it is handled.</p>
+<h2>Effects of withdrawal</h2>
+<p>If you withdraw, all payments received from you will be refunded without undue delay and at the latest within 14 days of the day the withdrawal arrived. The refund uses the same means of payment as the original transaction unless expressly agreed otherwise, and you will not be charged for it. The license to the beat ends with the withdrawal.</p>
+<h2>When the right ends early</h2>
+<p>The right of withdrawal for downloads ends once delivery has begun, if you expressly agreed that delivery starts before the period ends, confirmed that you know you lose the right of withdrawal as a result, and received a confirmation of this with your order receipt.</p>
+<h2>Model withdrawal form</h2>
+<p class="box">To: {{addr1}}, {{email}}<br><br>I hereby withdraw from the contract I concluded for the purchase of the following digital content: ____<br>Ordered on: ____<br>Name of consumer: ____<br>Address of consumer: ____<br>Signature (only on paper): ____<br>Date: ____</p>
+<hr class="sep" id="de">
+<div lang="de">
+<h1>Widerrufsbelehrung</h1>
+<h2>Widerrufsrecht</h2>
+<p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.</p>
+<p>Um Ihr Widerrufsrecht auszuüben, müssen Sie mich ({{addr1}}, Telefon {{phone}}, E-Mail {{email}}) mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.</p>
+<p>Sie können Ihr Widerrufsrecht auch online unter prodjosee.com/withdraw.html ausüben. Wenn Sie diese Online-Funktion nutzen, übermittle ich Ihnen unverzüglich auf einem dauerhaften Datenträger (z. B. per E-Mail) eine Eingangsbestätigung mit dem Inhalt der Widerrufserklärung sowie dem Datum und der Uhrzeit ihres Eingangs.</p>
+<p>Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden. Ist Payhip Ihr Vertragspartner für den Kauf, können Sie den Widerruf ebenfalls hier absenden; ich sorge dafür, dass er bearbeitet wird.</p>
+<h2>Folgen des Widerrufs</h2>
+<p>Wenn Sie diesen Vertrag widerrufen, werden Ihnen alle Zahlungen, die von Ihnen eingegangen sind, unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückgezahlt, an dem die Mitteilung über Ihren Widerruf eingegangen ist. Für diese Rückzahlung wird dasselbe Zahlungsmittel verwendet, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet. Die Lizenz am Beat endet mit dem Widerruf.</p>
+<h2>Vorzeitiges Erlöschen</h2>
+<p>Bei Downloads erlischt das Widerrufsrecht, sobald mit der Bereitstellung begonnen wurde, wenn Sie ausdrücklich zugestimmt haben, dass vor Ablauf der Widerrufsfrist damit begonnen wird, Ihre Kenntnis davon bestätigt haben, dass Sie dadurch Ihr Widerrufsrecht verlieren, und Ihnen dies mit der Bestellbestätigung bestätigt wurde.</p>
+<h2>Muster-Widerrufsformular</h2>
+<p class="box">An {{addr1}}, {{email}}:<br><br>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Bereitstellung der folgenden digitalen Inhalte: ____<br>Bestellt am: ____<br>Name des/der Verbraucher(s): ____<br>Anschrift des/der Verbraucher(s): ____<br>Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier): ____<br>Datum: ____<br>(*) Unzutreffendes streichen.</p>
+</div>
