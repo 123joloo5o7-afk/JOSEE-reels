@@ -6,8 +6,7 @@
 <script>document.documentElement.classList.add("js")</script>
 <title>josee – beats & loops</title>
 <meta name="claude:search" content="Beat store for the producer josee: trap, rap and experimental beats with MP3 and WAV leases, plus free loops on Telegram. Black and white storefront with a rose-ornament frame around a live oscilloscope player, VHS grain and a serif wordmark. Similar to a BeatStars or Airbit producer page.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /* IDEA: the reels in a browser – black ink on white paper, a rose frame around a live scope, VHS grain. Dark theme = the inverted reel. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#050505);--ink:light-dark(#0b0b0b,#f4f4f2);--mute:light-dark(#5d5d5a,#a3a29e);--line:light-dark(#0b0b0b,#f4f4f2);--soft:light-dark(#f1f1ef,#121212)}
@@ -102,7 +101,7 @@ h2{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 6px}
 </style>
 <section class="band" id="beats" style="padding-top:0"><div class="wrap">
   <h2>Beats</h2>
-  <p class="sub">Every lease comes with an instant download and a license in your name.</p>
+  <p class="sub">Every lease comes with an instant download and a license PDF.</p>
   <div class="list" id="list"></div>
 </div></section>
 
@@ -123,7 +122,7 @@ h2{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 6px}
   <h2>Licenses</h2>
   <p class="sub">Three simple leases. Upgrade later and only pay the difference.</p>
   <div class="lic" id="lic"></div>
-  <p class="small">Leases only for now: no stems, no exclusives.</p>
+  <p class="small">Final prices in US dollars, any VAT included. Leases only for now: no stems, no exclusives.</p>
 </div></section>
 
 <style>
@@ -162,10 +161,10 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;
 <section class="band" id="faq"><div class="wrap faq">
   <div><h2>FAQ</h2><p class="sub">Anything else, send a DM on Instagram.</p></div>
   <div>
-    <details open><summary>How do I get the files?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>Right after payment you get a download link and a license PDF in your name by email.</p></div></div></details>
+    <details open><summary>How do I get the files?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>Right after payment you get a download link and the license PDF by email. Together with your order receipt, the PDF is your proof of license.</p></div></div></details>
     <details><summary>Can I release on Spotify and Apple Music?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>Yes, with every lease. The leases differ in the stream limit: MP3 10,000, WAV 50,000, Unlimited no limit.</p></div></div></details>
     <details><summary>Do you sell stems or exclusives?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>Not right now. Every lease includes the full mixed beat as MP3, the WAV and Unlimited leases also as WAV.</p></div></div></details>
-    <details><summary>Are the purchased files tagged?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>No. Previews carry a voice tag, the files you buy are clean.</p></div></div></details>
+    <details><summary>Are the purchased files tagged?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>No. Previews on this site are short excerpts, the files you buy are complete and clean.</p></div></div></details>
     <details><summary>How do I credit the producer?<i class="pm" aria-hidden="true"></i></summary><div class="ans"><div><p>Add "prod. by josee" to the title or description of your release.</p></div></div></details>
   </div>
 </div></section>
@@ -211,7 +210,7 @@ dialog[open]{animation:dlg .4s var(--ease)}
   <p class="tags" id="dM" style="margin:2px 0 18px"></p>
   <div id="opts"></div>
   <div class="dfoot"><button class="btn" id="dClose">Cancel</button><button class="btn pri" id="dGo"></button></div>
-  <p class="dnote" id="dNote" hidden>Demo checkout. On the live store this continues to payment, and the files and license PDF are sent automatically.</p>
+  <p class="dnote" id="dNote" hidden>This beat is not in the store yet. Send a DM on Instagram if you want it.</p>
 </dialog>
 
 <audio id="au" preload="none"></audio>
@@ -266,7 +265,7 @@ function ui(){
   $('loopPlay').textContent=playing&&cur.free?'Pause':'Play the latest loop';
   $('roBpm').textContent=cur.bpm+' bpm';$('roName').textContent=playing?cur.t.toLowerCase():'idle';
 }
-$('lic').innerHTML=L.map(l=>`<div class="card${l.rec?' rec':''}"><h3>${l.n}${l.rec?'<span class="tag">most picked</span>':''}</h3><div class="price">$${l.p}</div><ul>${l.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn${l.rec?'':' pri'}" data-lic="${l.id}">Select</button></div>`).join('');
+$('lic').innerHTML=L.map(l=>`<div class="card${l.rec?' rec':''}"><h3>${l.n}${l.rec?'<span class="tag">my pick</span>':''}</h3><div class="price">$${l.p}</div><ul>${l.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn${l.rec?'':' pri'}" data-lic="${l.id}">Select</button></div>`).join('');
 
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-play]'),by=e.target.closest('[data-buy]'),lc=e.target.closest('[data-lic]');
