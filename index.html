@@ -117,18 +117,11 @@ h2{font-size:clamp(36px,4.6vw,52px);line-height:1.05;margin:0 0 6px}
 .card li{padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 25%,transparent)}
 .small{color:var(--mute);font-size:14px;margin-top:16px}
 </style>
-<style>
-.belt{overflow:clip;border-block:1.5px solid var(--line);padding:14px 0 18px;white-space:nowrap;user-select:none}
-.belt div{display:inline-flex;will-change:transform}
-.belt span{font:600 clamp(30px,5vw,48px)/1.1 "Crimson Text",serif;letter-spacing:-.01em;padding-right:.5em}
-.belt span:nth-child(even){font-weight:400;font-style:italic;color:var(--mute)}
-</style>
-<div class="belt" id="belt" aria-hidden="true"><div></div></div>
-<section class="band" id="licenses"><div class="wrap">
+<section class="band" id="licenses" style="border-top:1.5px solid var(--line)"><div class="wrap">
   <h2>Licenses</h2>
   <p class="sub">Three simple leases. Upgrade later and only pay the difference.</p>
   <div class="lic" id="lic"></div>
-  <p class="small">Final prices in US dollars, any VAT included. Leases only for now: no stems, no exclusives.</p>
+  <p class="small">Final prices in euros, any VAT included. Leases only for now: no stems, no exclusives.</p>
 </div></section>
 
 <style>
@@ -263,7 +256,7 @@ function ui(){
     <button class="pb" data-play="${b.id}" aria-label="${on?'Pause':'Play'} ${b.t}">${on?pauseI:playI}</button>
     <div><div class="t">${b.t}</div><div class="tags">${b.tags}</div></div>
     <span class="c">${b.bpm} bpm</span><span class="c">Lease</span>
-    <button class="btn" data-buy="${b.id}">From $${L[0].p}</button></div>`}).join(''):'<div class="soon"><img class="inv" src="coming-soon.png" alt="Coming soon. New beats every week"><p>Follow <a href="https://www.instagram.com/prodbyjosee/">@prodbyjosee</a> so you don\'t miss the drop.</p></div>';
+    <button class="btn" data-buy="${b.id}">From €${L[0].p}</button></div>`}).join(''):'<div class="soon"><img class="inv" src="coming-soon.png" alt="Coming soon. New beats every week"><p>Follow <a href="https://www.instagram.com/prodbyjosee/">@prodbyjosee</a> so you don\'t miss the drop.</p></div>';
   $('bPlay').innerHTML=playing?pauseI:playI;$('bPlay').setAttribute('aria-label',playing?'Pause':'Play');
   $('bT').textContent=cur.t;$('bM').textContent=cur.tags+' · '+cur.bpm+' bpm';
   $('bBuy').textContent=cur.free?'Get it free':'License';
@@ -271,7 +264,7 @@ function ui(){
   $('loopPlay').textContent=playing&&cur.free?'Pause':'Play the latest loop';
   $('roBpm').textContent=cur.bpm+' bpm';$('roName').textContent=playing?cur.t.toLowerCase():'idle';
 }
-$('lic').innerHTML=L.map(l=>`<div class="card${l.rec?' rec':''}"><h3>${l.n}${l.rec?'<span class="tag">my pick</span>':''}</h3><div class="price">$${l.p}</div><ul>${l.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn${l.rec?'':' pri'}" data-lic="${l.id}">Select</button></div>`).join('');
+$('lic').innerHTML=L.map(l=>`<div class="card${l.rec?' rec':''}"><h3>${l.n}${l.rec?'<span class="tag">my pick</span>':''}</h3><div class="price">€${l.p}</div><ul>${l.f.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn${l.rec?'':' pri'}" data-lic="${l.id}">Select</button></div>`).join('');
 
 document.addEventListener('click',e=>{
   const p=e.target.closest('[data-play]'),by=e.target.closest('[data-buy]'),lc=e.target.closest('[data-lic]');
@@ -312,11 +305,11 @@ function draw(){
 const dlg=$('dlg');
 function openBuy(b,pick){
   $('dT').textContent=b.t;$('dM').textContent=b.bpm+' bpm · choose a lease';
-  $('opts').innerHTML=L.map(l=>`<label class="opt"><input type="radio" name="lic" value="${l.id}"${l.id===pick?' checked':''}><span>${l.n}<br><small class="tags">${l.f[0]} · ${l.f[1]}</small></span><b>$${l.p}</b></label>`).join('');
+  $('opts').innerHTML=L.map(l=>`<label class="opt"><input type="radio" name="lic" value="${l.id}"${l.id===pick?' checked':''}><span>${l.n}<br><small class="tags">${l.f[0]} · ${l.f[1]}</small></span><b>€${l.p}</b></label>`).join('');
   $('dNote').hidden=true;upd();
   if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');
 }
-function upd(){const v=(dlg.querySelector('input[name=lic]:checked')||{}).value;const l=L.find(x=>x.id===v)||L[1];$('dGo').textContent='Checkout · $'+l.p}
+function upd(){const v=(dlg.querySelector('input[name=lic]:checked')||{}).value;const l=L.find(x=>x.id===v)||L[1];$('dGo').textContent='Checkout · €'+l.p}
 $('opts').addEventListener('change',upd);
 $('dGo').addEventListener('click',()=>{$('dNote').hidden=false});
 $('dClose').addEventListener('click',()=>{dlg.close?dlg.close():dlg.removeAttribute('open')});
@@ -327,9 +320,6 @@ ui();
 {
 const $$=q=>[...document.querySelectorAll(q)];
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-/* Laufband */
-const belt=document.getElementById('belt'),strip=belt.firstElementChild;
-strip.innerHTML=Array(4).fill(['trap','rap','experimental','free loops','prod. by josee','beats'].map(x=>`<span>${x}</span>`).join('')).join('');
 if(!still.matches){
 /* Überschriften in Wörter teilen */
 $$('h1,h2').forEach(h=>{
@@ -366,10 +356,10 @@ function measure(){
   for(const i of I){i.gn=group[i.gk];
     /* erreichbare Wege: oben auf der Seite und ganz unten muss alles voll sichtbar sein */
     i.ra=Math.max(1,Math.min(VH*.34,(VH*.97-(i.t-MAX))*.96));
-    i.rz=Math.max(1,Math.min(VH*.24,(i.t+i.h)*.96))}
+    i.rz=Math.max(1,Math.min(VH*(i.h<VH*.2?.11:.24),(i.t+i.h)*.96))}
   wake();
 }
-let last=0,sy=scrollY,v=0,run=false,bx=0,bw=1;
+let last=0,sy=scrollY,v=0,run=false;
 function wake(){if(!run){run=true;last=performance.now();requestAnimationFrame(tick)}}
 function tick(now){
   const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;
@@ -394,19 +384,15 @@ function tick(now){
     if(k.rx)s.rotate=`x ${(k.rx*a-k.rx*.5*z).toFixed(2)}deg`;
     if(!k.fade)s.opacity=(i.a*(1-z*.85)).toFixed(3);
   }
-  /* Laufband: läuft ruhig und nimmt den Schwung vom Wischen mit */
-  const bt=beltTop-y,vis=bt<VH&&bt>-120;
-  if(vis){bx=(bx+dt*(34+Math.abs(v)*620)*(v<-.04?-1:1))%bw;if(bx<0)bx+=bw;strip.style.transform=`translate3d(${-bx.toFixed(1)}px,0,0) skewX(${(-v*9).toFixed(2)}deg)`;busy=true}
   if(busy)requestAnimationFrame(tick);else run=false;
 }
-let beltTop=0;const bm=()=>{beltTop=topOf(belt);bw=strip.scrollWidth/4||1};
-collect();bm();
+collect();
 addEventListener('scroll',wake,{passive:true});
-addEventListener('resize',()=>{measure();bm()});
-new ResizeObserver(()=>{measure();bm()}).observe(document.body);
+addEventListener('resize',measure);
+new ResizeObserver(measure).observe(document.body);
 new MutationObserver(collect).observe(document.getElementById('list'),{childList:true});
-if(document.fonts)document.fonts.ready.then(()=>{measure();bm()});
-addEventListener('load',()=>{measure();bm()});
+if(document.fonts)document.fonts.ready.then(measure);
+addEventListener('load',measure);
 }
 /* FAQ weich auf und zu */
 $$('details').forEach(d=>{
