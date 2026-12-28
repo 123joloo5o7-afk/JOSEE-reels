@@ -75,9 +75,9 @@ names={}
 for n,fn in dict(C='crimson-text-latin-400-normal',I='inter-latin-400-normal',B='inter-latin-600-normal').items():
     f=FT(out/'fonts'/f'{fn}.woff2');f.flavor=None;f.save(f'/tmp/{n}.ttf');pdfmetrics.registerFont(TTFont(n,f'/tmp/{n}.ttf'))
 b=PS('b',fontName='I',fontSize=8.6,leading=12.2,spaceAfter=3.2);h=PS('h',fontName='B',fontSize=10,leading=14,spaceBefore=8,spaceAfter=3)
-L=[('MP3','$20','Untagged MP3 (320 kbps)','10,000 across all platforms','1 music video','Non-profit live performances only','Not included','Valid until the stream limit is reached'),
-('WAV','$30','Untagged WAV and MP3','50,000 across all platforms','2 music videos','Paid and non-profit live performances','Not included','Valid until the stream limit is reached'),
-('Unlimited','$70','Untagged WAV and MP3','Unlimited across all platforms','Unlimited music videos','Unlimited live performances, paid or not','Included','Perpetual')]
+L=[('MP3','€20','Untagged MP3 (320 kbps)','10,000 across all platforms','1 music video','Non-profit live performances only','Not included','Valid until the stream limit is reached'),
+('WAV','€30','Untagged WAV and MP3','50,000 across all platforms','2 music videos','Paid and non-profit live performances','Not included','Valid until the stream limit is reached'),
+('Unlimited','€70','Untagged WAV and MP3','Unlimited across all platforms','Unlimited music videos','Unlimited live performances, paid or not','Included','Perpetual')]
 T=['Non-exclusive. The Producer keeps all rights to the Beat and may license it to others.',
 'You may record one new song (vocals) on the Beat and distribute it on streaming platforms and for sale within the limits above.',
 'Credit is required: "prod. by josee" in the title or description wherever the song is published.',
